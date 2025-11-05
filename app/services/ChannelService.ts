@@ -1,8 +1,6 @@
-import ApiService from './ApiService';
 import type { Channel } from '~/types/channel';
 import { ref } from 'vue';
 
-const api = ApiService();
 
 export const loading = ref(false);
 export const error = ref<string | null>(null);
@@ -10,9 +8,14 @@ export const error = ref<string | null>(null);
 export const getChannels = async (): Promise<Channel[] | null> => {
   loading.value = true;
   error.value = null;
+
+  const { $api } = useNuxtApp()
+
+
   try {
-    return await api.get<Channel[]>('/list');
+    return await $api.get<Channel[]>('/ws-b/channels');
   } catch (err: any) {
+
     error.value = err.message || 'Erreur inconnue';
     return null;
   } finally {
@@ -22,9 +25,12 @@ export const getChannels = async (): Promise<Channel[] | null> => {
 
 export const getChannelById = async (id: number): Promise<Channel | null> => {
   loading.value = true;
-  error.value = null;
+  error.value = null
+  const { $api } = useNuxtApp()
+
+
   try {
-    return await api.get<Channel>(`/${id}`);
+    return await $api.get<Channel>(`/ws-b/channels/${id}`);
   } catch (err: any) {
     error.value = err.message || 'Erreur inconnue';
     return null;
@@ -36,8 +42,12 @@ export const getChannelById = async (id: number): Promise<Channel | null> => {
 export const createChannel = async (payload: Omit<Channel, 'id'>): Promise<Channel | null> => {
   loading.value = true;
   error.value = null;
+
+  const { $api } = useNuxtApp()
+
+
   try {
-    return await api.post<Channel>('/create', payload);
+    return await $api.post<Channel>('/create', payload);
   } catch (err: any) {
     error.value = err.message || 'Erreur inconnue';
     return null;
@@ -49,8 +59,11 @@ export const createChannel = async (payload: Omit<Channel, 'id'>): Promise<Chann
 export const updateChannel = async (id: number, payload: Partial<Channel>): Promise<Channel | null> => {
   loading.value = true;
   error.value = null;
+  const { $api } = useNuxtApp()
+
+
   try {
-    return await api.put<Channel>(`/update/${id}`, payload);
+    return await $api.put<Channel>(`/update/${id}`, payload);
   } catch (err: any) {
     error.value = err.message || 'Erreur inconnue';
     return null;
@@ -62,8 +75,11 @@ export const updateChannel = async (id: number, payload: Partial<Channel>): Prom
 export const deleteChannel = async (id: number): Promise<boolean> => {
   loading.value = true;
   error.value = null;
+
+  const { $api } = useNuxtApp()
+
   try {
-    const res = await api.delete<{ success: boolean }>(`/delete/${id}`);
+    const res = await $api.delete<{ success: boolean }>(`/delete/${id}`);
     return res.success;
   } catch (err: any) {
     error.value = err.message || 'Erreur inconnue';

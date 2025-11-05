@@ -4,16 +4,9 @@
 
     <div class="mt-4">
         <p class="text-sm font-medium">Channels</p>
-        <div class="flex flex-col gap-1">
-            <ChannelListCard :channel="{name: 'test', slug: 'test1'}"/>
-            <ChannelListCard :channel="{name: 'test', slug: 'test2'}"/>
-            <ChannelListCard :channel="{name: 'test'}"/>
-            <ChannelListCard :channel="{name: 'test'}"/>
-            <ChannelListCard :channel="{name: 'test'}"/>
-            <ChannelListCard :channel="{name: 'test'}"/>
-            <ChannelListCard :channel="{name: 'test'}"/>
-            <ChannelListCard :channel="{name: 'test'}"/>
-            <ChannelListCard :channel="{name: 'test'}"/>
+        <div class="flex flex-col gap-1" v-if="channels">
+            <ChannelListCard v-for="channel in channels.member" :channel="channel"/>
+
         </div>
     </div>
 </div>
@@ -22,4 +15,10 @@
 <script setup>
 import { ChannelListCard } from '../features/channel';
 import Input from '@/components/ui/input/Input.vue';
+import {useChannels} from "~/composables/useChannels.ts";
+
+const { channels, getChannels } = useChannels()
+
+getChannels()
+
 </script>

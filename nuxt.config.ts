@@ -14,7 +14,7 @@ export default defineNuxtConfig({
   modules: ['shadcn-nuxt'],
   runtimeConfig: {
     public: {
-      API_URL: "http://localhost:2000"
+      API_URL: "https://wra506d.davidannebicque.ovh/api"
     }
   },
   shadcn: {
