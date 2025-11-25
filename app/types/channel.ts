@@ -1,16 +1,21 @@
 export interface Channel {
+    '@id'?: string,
     id: string,
     name: string,
     slug: string,
+    description?: string,
+    image?: string,
+    publications?: string[],
 }
 
 export interface Publication {
-    channel: Channel,
-    auteur: Member,
-    titre: string,
+    '@id'?: string,
+    channel: Channel | string,
+    author?: Member,
+    title: string,
     body: string,
-    createdAt: Date,
-    updatedAt: Date,
+    createdAt?: Date,
+    updatedAt?: Date,
 }
 
 export interface Comment {

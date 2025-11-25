@@ -10,26 +10,22 @@ import {
   loading as serviceLoading,
   error as serviceError,
 } from '~/services/ChannelService'
+import { usePublication } from './usePublication'
 
 export const useChannels = () => {
-  const channels = ref<Channel[]>([])
-  const currentChannel = ref<Channel | null>(null)
+  const channels = useState<Channel[]>('channels-list', () => [])
+  const currentChannel = useState<Channel | null>('current-channel', () => null)
   const loading = serviceLoading
   const error = serviceError
 
-  const { data, pending, error: asyncError, refresh } = useAsyncData(
-      'channels',
-      () => fetchChannelsAPI()
-  )
-
-  // quand les données arrivent
-  watchEffect(() => {
-    if (data.value) channels.value = data.value
-    if (asyncError.value) error.value = asyncError.value.message
-  })
 
   const getChannels = async () => {
-    await refresh() // force le refetch si besoin
+    const { data } = await useAsyncData(
+      'channels',
+      () => fetchChannelsAPI()
+    )
+    channels.value = data.value["member"]
+    
   }
 
   const getChannelById = async (id: number) => {
@@ -38,8 +34,15 @@ export const useChannels = () => {
         () => fetchChannelByIdAPI(id)
     )
 
-    console.log(channelData)
-    if (channelData.value) currentChannel.value = channelData.value
+    if (channelData.value) {
+      currentChannel.value = channelData.value
+
+      // Charger automatiquement les 5 dernières publications du channel
+      if (channelData.value.publications && channelData.value.publications.length > 0) {
+        const { getPublicationsFromChannel } = usePublication()
+        await getPublicationsFromChannel(channelData.value.publications)
+      }
+    }
     if (channelError.value) error.value = channelError.value.message
   }
 
@@ -70,7 +73,6 @@ export const useChannels = () => {
     currentChannel,
     loading,
     error,
-    pending,
     getChannels,
     getChannelById,
     createChannel,

@@ -13,9 +13,10 @@ export const getChannels = async (): Promise<Channel[] | null> => {
 
 
   try {
-    return await $api.get<Channel[]>('/ws-b/channels');
+    return await $api.get<Channel[]>('/api/ws-b/channels');
+    
   } catch (err: any) {
-
+    
     error.value = err.message || 'Erreur inconnue';
     return null;
   } finally {
@@ -30,7 +31,7 @@ export const getChannelById = async (id: number): Promise<Channel | null> => {
 
 
   try {
-    return await $api.get<Channel>(`/ws-b/channels/${id}`);
+    return await $api.get<Channel>(`/api/ws-b/channels/${id}`);
   } catch (err: any) {
     error.value = err.message || 'Erreur inconnue';
     return null;

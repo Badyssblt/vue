@@ -11,10 +11,10 @@ export default defineNuxtConfig({
     ],
   },
 
-  modules: ['shadcn-nuxt'],
+  modules: ['shadcn-nuxt', '@nuxtjs/color-mode'],
   runtimeConfig: {
     public: {
-      API_URL: "https://wra506d.davidannebicque.ovh/api"
+      API_URL: "https://wra506d.davidannebicque.ovh"
     }
   },
   shadcn: {
