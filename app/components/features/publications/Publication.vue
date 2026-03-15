@@ -1,40 +1,156 @@
 <template>
-    <div class="flex items-center gap-2">
-        <Avatar>
-            <AvatarImage src="https://github.com/unovue.png" alt="@unovue" />
-            <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <p>{{  publication.auteur.displayName  }}</p>
-    </div>
-    <div v-if="media">
-        <img :src="media.path" alt="">
-    </div>
-    <div v-if="publication.body">
-        <p>{{  publication.body  }}</p>
+  <div data-testid="publication" class="group flex gap-4 py-2 px-3 -mx-2 rounded-lg glass-hover border border-transparent">
+    <!-- Avatar -->
+    <Avatar class="w-10 h-10 flex-shrink-0 mt-0.5">
+      <AvatarImage :src="publication.author?.avatar ?? ''" />
+      <AvatarFallback class="bg-primary text-primary-foreground text-sm">
+        {{ getInitials(publication.author?.displayName || 'U') }}
+      </AvatarFallback>
+    </Avatar>
+
+    <!-- Content -->
+    <div class="flex-1 min-w-0">
+      <div class="flex items-baseline gap-2">
+        <span class="font-medium hover:underline cursor-pointer">
+          {{ publication.author?.displayName || 'Utilisateur' }}
+        </span>
+        <span class="text-xs text-muted-foreground">
+          {{ formatDate(publication.createdAt) }}
+        </span>
+        <span v-if="publication.updatedAt && publication.updatedAt !== publication.createdAt" class="text-xs text-muted-foreground italic">
+          (modifie)
+        </span>
+      </div>
+
+      <!-- Edit mode -->
+      <template v-if="isEditing">
+        <input
+          v-model="editTitle"
+          class="w-full mt-1 px-2 py-1 text-sm font-semibold rounded bg-background/50 border border-border/50 outline-none focus:border-primary/50"
+        />
+        <textarea
+          v-model="editBody"
+          rows="3"
+          class="w-full mt-1 px-2 py-1 text-sm rounded bg-background/50 border border-border/50 outline-none focus:border-primary/50 resize-none"
+        />
+        <div class="flex gap-2 mt-1">
+          <button class="text-xs text-primary hover:underline" @click="saveEdit">Sauvegarder</button>
+          <button class="text-xs text-muted-foreground hover:underline" @click="cancelEdit">Annuler</button>
+        </div>
+      </template>
+
+      <!-- Display mode -->
+      <template v-else>
+        <p v-if="publication.title" data-testid="publication-title" class="font-semibold">{{ publication.title }}</p>
+        <p data-testid="publication-body" class="text-muted-foreground whitespace-pre-wrap break-words">{{ publication.body }}</p>
+      </template>
+
+      <!-- Media -->
+      <MediaGallery v-if="publication.media?.length" :media="publication.media" />
+
+      <!-- Reactions -->
+      <div v-if="publication.reactions?.length" class="flex flex-wrap gap-1 mt-2">
+        <button
+          data-testid="publication-reaction-btn"
+          class="flex items-center gap-1 px-2 py-0.5 rounded-md text-sm glass-panel border-primary/20 hover:border-primary/40 transition-colors"
+          @click="handleToggleReaction"
+        >
+          <Heart class="w-3.5 h-3.5 text-primary" />
+          <span class="text-muted-foreground">{{ publication.reactions.length }}</span>
+        </button>
+      </div>
+
+      <!-- Comment Section -->
+      <CommentSection
+        v-if="publication['@id']"
+        :publication-iri="publication['@id']"
+        :comment-count="publication.comments?.length || 0"
+      />
     </div>
 
-    <div class="flex gap-4">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
-        </svg>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z" />
-        </svg>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
-        </svg>
-
+    <!-- Actions on hover -->
+    <div class="opacity-0 group-hover:opacity-100 flex items-start gap-0.5 transition-opacity">
+      <ReactionPicker @react="handleToggleReaction" />
+      <PublicationActions
+        v-if="isOwner"
+        @edit="startEdit"
+        @delete="handleDelete"
+      />
     </div>
+  </div>
 </template>
 
-<script lang="ts" setup>
-import type { Media, Publication } from '~/types/channel';
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-
+<script setup lang="ts">
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Heart } from 'lucide-vue-next'
+import ReactionPicker from './ReactionPicker.vue'
+import CommentSection from './CommentSection.vue'
+import PublicationActions from './PublicationActions.vue'
+import MediaGallery from './MediaGallery.vue'
+import { usePublicationStore } from '~/stores/publications'
+import { useAuthStore } from '~/stores/auth'
+import type { Publication } from '~/types/channel'
 
 const props = defineProps<{
-    publication: Publication,
-    media?: Media
+  publication: Publication
 }>()
 
+const pubStore = usePublicationStore()
+const authStore = useAuthStore()
+
+const isOwner = computed(() =>
+  authStore.user?.['@id'] === props.publication.author?.['@id'],
+)
+
+// Edit
+const isEditing = ref(false)
+const editTitle = ref('')
+const editBody = ref('')
+
+const startEdit = () => {
+  editTitle.value = props.publication.title
+  editBody.value = props.publication.body
+  isEditing.value = true
+}
+
+const cancelEdit = () => {
+  isEditing.value = false
+}
+
+const saveEdit = async () => {
+  if (!props.publication['@id']) return
+  const result = await pubStore.update(props.publication['@id'], {
+    title: editTitle.value,
+    body: editBody.value,
+  })
+  if (result) isEditing.value = false
+}
+
+// Delete
+const handleDelete = async () => {
+  if (!props.publication['@id']) return
+  if (!confirm('Supprimer cette publication ?')) return
+  await pubStore.remove(props.publication['@id'])
+}
+
+// Reaction
+const handleToggleReaction = () => {
+  if (props.publication['@id']) {
+    pubStore.toggleReaction(props.publication['@id'], 'like')
+  }
+}
+
+const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+
+const formatDate = (date?: string) => {
+  if (!date) return ''
+  const d = new Date(date)
+  const now = new Date()
+  const isToday = d.toDateString() === now.toDateString()
+
+  if (isToday) {
+    return `Aujourd'hui a ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`
+  }
+  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
 </script>

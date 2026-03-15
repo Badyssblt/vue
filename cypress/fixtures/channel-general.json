@@ -1,0 +1,8 @@
+{
+  "@id": "/api/ws-b/channels/1",
+  "id": "1",
+  "name": "general",
+  "slug": "general",
+  "description": "Channel general",
+  "publications": ["/api/ws-b/publications/1", "/api/ws-b/publications/2"]
+}

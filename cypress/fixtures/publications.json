@@ -1,0 +1,28 @@
+{
+  "pub1": {
+    "@id": "/api/ws-b/publications/1",
+    "title": "Premier message",
+    "body": "Bonjour tout le monde !",
+    "author": {
+      "@id": "/api/ws-b/users/1",
+      "displayName": "Alice",
+      "email": "alice@example.com"
+    },
+    "reactions": [],
+    "comments": [],
+    "createdAt": "2026-02-18T10:00:00+00:00"
+  },
+  "pub2": {
+    "@id": "/api/ws-b/publications/2",
+    "title": "Deuxieme message",
+    "body": "Comment ca va ?",
+    "author": {
+      "@id": "/api/ws-b/users/2",
+      "displayName": "Bob",
+      "email": "bob@example.com"
+    },
+    "reactions": [{ "@id": "/api/ws-b/reactions/1", "type": "like" }],
+    "comments": [],
+    "createdAt": "2026-02-18T11:00:00+00:00"
+  }
+}

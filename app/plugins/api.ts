@@ -13,20 +13,23 @@ export default defineNuxtPlugin(() => {
 
     const request = async <T = any>(path: string, options: FetchOptions = {}): Promise<T> => {
         const token = getToken()
+        const isFormData = options.body instanceof FormData
 
         const mergedOptions: FetchOptions = {
+            ...options,
             headers: {
                 Authorization: token ? `Bearer ${token}` : '',
-                'Content-Type': 'application/json',
+                ...(isFormData ? {} : {
+                    'Content-Type': 'application/ld+json',
+                    'Accept': 'application/ld+json',
+                }),
                 ...(options.headers || {}),
             },
-            ...options,
         }
 
         try {
-            return await $fetch<T>(`${baseURL}${path}`, mergedOptions)
+            return await $fetch<T>(`${baseURL}${path}`, mergedOptions as any)
         } catch (error: any) {
-
             console.error(`Erreur API sur ${path}:`, error)
             throw error
         }
@@ -39,6 +42,13 @@ export default defineNuxtPlugin(() => {
             request<T>(path, { method: 'POST', body, ...options }),
         put: <T = any>(path: string, body?: any, options?: FetchOptions) =>
             request<T>(path, { method: 'PUT', body, ...options }),
+        patch: <T = any>(path: string, body?: any, options?: FetchOptions) =>
+            request<T>(path, {
+                method: 'PATCH',
+                body,
+                headers: { 'Content-Type': 'application/merge-patch+json' },
+                ...options,
+            }),
         delete: <T = any>(path: string, options?: FetchOptions) =>
             request<T>(path, { method: 'DELETE', ...options }),
     }

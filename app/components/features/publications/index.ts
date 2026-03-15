@@ -1,1 +1,6 @@
 export { default as Publication } from "./Publication.vue"
+export { default as ReactionPicker } from "./ReactionPicker.vue"
+export { default as CommentSection } from "./CommentSection.vue"
+export { default as MediaUpload } from "./MediaUpload.vue"
+export { default as MediaGallery } from "./MediaGallery.vue"
+export { default as PublicationActions } from "./PublicationActions.vue"

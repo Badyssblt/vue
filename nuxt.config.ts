@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
-  devtools: { enabled: true },
+  devtools: { enabled: false },
   css: ['~/assets/css/tailwind.css'],
 
   vite: {
@@ -11,7 +11,13 @@ export default defineNuxtConfig({
     ],
   },
 
-  modules: ['shadcn-nuxt', '@nuxtjs/color-mode'],
+  modules: ['shadcn-nuxt', '@nuxtjs/color-mode', '@pinia/nuxt'],
+
+  routeRules: {
+    '/login': { ssr: false },
+    '/register': { ssr: false },
+    '/profile': { ssr: false },
+  },
   runtimeConfig: {
     public: {
       API_URL: "https://wra506d.davidannebicque.ovh"
